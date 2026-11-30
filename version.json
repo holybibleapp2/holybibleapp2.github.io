@@ -1,5 +1,6 @@
 {
-  "version": 11,
+  "version": 12,
+  "versionName": "1.11",
   "apkUrl": "https://github.com/holybibleapp2/holy-bible-apk/raw/main/Holy-Bible.apk",
-  "notes": "Naya update: Verse notification ab aapki chuni hui bhasha me aayega — English walo ko English, Hindi walo ko Hindi, aur Both walo ko dono. Bookmarks aur notes bilkul surakshit rahenge."
+  "notes": "• Verse Card: 40 se zyada nayi best photos — ab photo baar-baar repeat nahi hogi, har baar nayi photo aayegi\n• Verse Card: kai verses ab alag-alag number ke saath dikhenge, ek saath chipke hue nahi\n• Notification par tap karne se ab wahi verse khul jayega\n• Sidebar ke neeche ab app ka Version dikhega\n• Update pop-up me ab saaf dikhega ki is update me kya naya aaya hai"
 }
