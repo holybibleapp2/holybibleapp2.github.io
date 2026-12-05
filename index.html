@@ -1288,7 +1288,7 @@
         </button>
       </div>
       <div class="nav-edition">Edition: English KJV &amp; <span class="hin">हिन्दी (खुदा)</span> Bible</div>
-      <div class="nav-version" id="navVersion">Version 1.12 &middot; Build 13</div>
+      <div class="nav-version" id="navVersion">Version 1.13</div>
     </div>
   </nav>
 </div>
@@ -1474,8 +1474,8 @@ const SHOW_VERSE_OF_THE_DAY = false;
 const DEEP_LINK_ORIGIN = "https://holybibleapp2.github.io";
 // Optional: Paste your hosted Holy-Bible.apk download URL below so users can share it from the sidebar & verse links
 const APK_DOWNLOAD_URL = "https://github.com/holybibleapp2/holy-bible-apk/raw/main/Holy-Bible.apk";
-const APP_BUILD = 13;
-const APP_VERSION = "1.12";
+const APP_BUILD = 14;
+const APP_VERSION = "1.13";
 const UPDATE_CHECK_URL = "https://holybibleapp2.github.io/version.json";
 
 /* ================= DATA: book index (66 books) ================= */
@@ -2812,7 +2812,7 @@ if ($("navShareAppBtn")) {
   });
 }
 var navVersionEl = document.getElementById("navVersion");
-if (navVersionEl && typeof APP_VERSION === "string") navVersionEl.textContent = "Version " + APP_VERSION + " · Build " + APP_BUILD;
+if (navVersionEl && typeof APP_VERSION === "string") navVersionEl.textContent = "Version " + APP_VERSION;
 
 /* ================= VERSE IMAGE CARD GENERATOR MODAL ================= */
 var VERSE_CARD_BGS = [
@@ -4901,7 +4901,6 @@ window.addEventListener("popstate", function(){ handleDeepLinkNavigation(); });
     <img src="icon-192.png" alt="Holy Bible">
     <h3>Naya Update Aaya Hai &middot; नया अपडेट</h3>
     <div id="updPromoVer"></div>
-    <div id="updPromoWhatsNew"><div class="updPromoWhatsNewTitle">Is update me naya &middot; इस अपडेट में नया</div><div id="updPromoNotes"></div></div>
     <p>Holy Bible ka naya version taiyaar hai.<br>Update karne par aapke bookmarks, highlights aur notes <b>bilkul surakshit</b> rahenge.</p>
     <a id="updPromoBtn" href="#" target="_blank" rel="noopener">&#11015; Update Download करें</a>
     <button id="updPromoClose" type="button">Baad me &middot; बाद में</button>
@@ -4924,26 +4923,12 @@ window.addEventListener("popstate", function(){ handleDeepLinkNavigation(); });
         .then(function(data){
           if (!data || typeof data.version !== "number") return;
           if (data.version <= myBuild) return;
-          try { if (localStorage.getItem("updateDismissedFor") === String(data.version)) return; } catch (e) {}
           var overlay = document.getElementById("updPromoOverlay");
           var btn = document.getElementById("updPromoBtn");
-          var notes = document.getElementById("updPromoNotes");
           btn.href = (typeof data.apkUrl === "string" && data.apkUrl) ? data.apkUrl : ((typeof APK_DOWNLOAD_URL === "string" && APK_DOWNLOAD_URL) ? APK_DOWNLOAD_URL : "#");
           var verEl = document.getElementById("updPromoVer");
           if (verEl && typeof data.versionName === "string" && data.versionName) verEl.textContent = "Version " + data.versionName;
-          if (typeof data.notes === "string" && data.notes) {
-            notes.innerHTML = "";
-            data.notes.split("\n").forEach(function(line){
-              line = line.trim();
-              if (!line) return;
-              var d = document.createElement("div");
-              d.textContent = line;
-              notes.appendChild(d);
-            });
-            var whats = document.getElementById("updPromoWhatsNew");
-            if (whats) whats.style.display = "block";
-          }
-          function hide(){ overlay.classList.remove("show"); try { localStorage.setItem("updateDismissedFor", String(data.version)); } catch (e) {} }
+          function hide(){ overlay.classList.remove("show"); }
           document.getElementById("updPromoClose").addEventListener("click", hide);
           overlay.addEventListener("click", function(e){ if (e.target === overlay) hide(); });
           btn.addEventListener("click", function(){ setTimeout(hide, 300); });
