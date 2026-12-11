@@ -1,4 +1,4 @@
-const CACHE_NAME = 'holy-bible-pwa-v3';
+const CACHE_NAME = 'holy-bible-pwa-b17';
 const FONT_CACHE = 'holy-bible-fonts-v1';
 
 const PRECACHE_ASSETS = [
@@ -98,7 +98,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Bible JSON datasets & other static assets: cache-first
+  // Bible JSON datasets: network-first so updated text applies immediately,
+  // with cache fallback for offline use
+  if (/\.json$/i.test(url.pathname)) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Other static assets: cache-first
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
