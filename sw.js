@@ -1,4 +1,4 @@
-const CACHE_NAME = 'holy-bible-pwa-b17';
+const CACHE_NAME = 'holy-bible-pwa-b18';
 const FONT_CACHE = 'holy-bible-fonts-v1';
 
 const PRECACHE_ASSETS = [

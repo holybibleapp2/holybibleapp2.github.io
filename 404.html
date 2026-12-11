@@ -1288,7 +1288,7 @@
         </button>
       </div>
       <div class="nav-edition">Edition: English KJV &amp; <span class="hin">हिन्दी (खुदा)</span> Bible</div>
-      <div class="nav-version" id="navVersion">Version 1.16</div>
+      <div class="nav-version" id="navVersion">Version 1.17</div>
     </div>
   </nav>
 </div>
@@ -1474,8 +1474,8 @@ const SHOW_VERSE_OF_THE_DAY = false;
 const DEEP_LINK_ORIGIN = "https://holybibleapp2.github.io";
 // Optional: Paste your hosted Holy-Bible.apk download URL below so users can share it from the sidebar & verse links
 const APK_DOWNLOAD_URL = "https://github.com/holybibleapp2/holy-bible-apk/raw/main/Holy-Bible.apk";
-const APP_BUILD = 17;
-const APP_VERSION = "1.16";
+const APP_BUILD = 18;
+const APP_VERSION = "1.17";
 const UPDATE_CHECK_URL = "https://holybibleapp2.github.io/version.json";
 
 /* ================= DATA: book index (66 books) ================= */
@@ -4928,6 +4928,10 @@ window.addEventListener("popstate", function(){ handleDeepLinkNavigation(); });
     <h3>Naya Update Aaya Hai &middot; नया अपडेट</h3>
     <div id="updPromoVer"></div>
     <p>Holy Bible ka naya version taiyaar hai.<br>Update karne par aapke bookmarks, highlights aur notes <b>bilkul surakshit</b> rahenge.</p>
+    <div id="updPromoWhatsNew">
+      <div class="updPromoWhatsNewTitle">Is update me naya &middot; इस अपडेट में नया</div>
+      <div id="updPromoNotes"></div>
+    </div>
     <a id="updPromoBtn" href="#" target="_blank" rel="noopener">&#11015; Update Download करें</a>
     <button id="updPromoClose" type="button">Baad me &middot; बाद में</button>
   </div>
@@ -4954,6 +4958,19 @@ window.addEventListener("popstate", function(){ handleDeepLinkNavigation(); });
           btn.href = (typeof data.apkUrl === "string" && data.apkUrl) ? data.apkUrl : ((typeof APK_DOWNLOAD_URL === "string" && APK_DOWNLOAD_URL) ? APK_DOWNLOAD_URL : "#");
           var verEl = document.getElementById("updPromoVer");
           if (verEl && typeof data.versionName === "string" && data.versionName) verEl.textContent = "Version " + data.versionName;
+          var notesBox = document.getElementById("updPromoWhatsNew");
+          var notesEl = document.getElementById("updPromoNotes");
+          if (notesBox && notesEl && typeof data.notes === "string" && data.notes.trim()) {
+            notesEl.innerHTML = "";
+            data.notes.split("\n").forEach(function(line){
+              line = line.trim();
+              if (!line) return;
+              var d = document.createElement("div");
+              d.textContent = line;
+              notesEl.appendChild(d);
+            });
+            if (notesEl.children.length) notesBox.style.display = "block";
+          }
           function hide(){ overlay.classList.remove("show"); }
           document.getElementById("updPromoClose").addEventListener("click", hide);
           overlay.addEventListener("click", function(e){ if (e.target === overlay) hide(); });
