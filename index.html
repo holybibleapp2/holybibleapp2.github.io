@@ -1219,6 +1219,23 @@
           <span class="nav-hi">ऐप और APK लिंक शेयर करें</span>
         </span>
       </button>
+
+      <div class="nav-divider hidden" id="navUpdateDivider"></div>
+      <p class="nav-sec-label hidden" id="navUpdateSecLabel">App Update · ऐप अपडेट</p>
+      <button type="button" class="nav-item hidden" id="navUpdateBtn">
+        <span class="nav-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </span>
+        <span class="nav-txt">
+          <span class="nav-title" id="navUpdateTitle">Check for Update</span>
+          <span class="nav-hi" id="navUpdateSub">अपडेट देखें</span>
+        </span>
+        <span class="nav-badge hidden" id="navUpdateBadge">1</span>
+      </button>
     </div>
 
     <div class="nav-foot">
@@ -1288,7 +1305,7 @@
         </button>
       </div>
       <div class="nav-edition">Edition: English KJV &amp; <span class="hin">हिन्दी (खुदा)</span> Bible</div>
-      <div class="nav-version" id="navVersion">Version 1.17</div>
+      <div class="nav-version" id="navVersion">Version 1.18</div>
     </div>
   </nav>
 </div>
@@ -1474,8 +1491,8 @@ const SHOW_VERSE_OF_THE_DAY = false;
 const DEEP_LINK_ORIGIN = "https://holybibleapp2.github.io";
 // Optional: Paste your hosted Holy-Bible.apk download URL below so users can share it from the sidebar & verse links
 const APK_DOWNLOAD_URL = "https://github.com/holybibleapp2/holy-bible-apk/raw/main/Holy-Bible.apk";
-const APP_BUILD = 18;
-const APP_VERSION = "1.17";
+const APP_BUILD = 19;
+const APP_VERSION = "1.18";
 const UPDATE_CHECK_URL = "https://holybibleapp2.github.io/version.json";
 
 /* ================= DATA: book index (66 books) ================= */
@@ -4946,40 +4963,88 @@ window.addEventListener("popstate", function(){ handleDeepLinkNavigation(); });
     var myBuild = (typeof APP_BUILD === "number") ? APP_BUILD : 0;
     var checkUrl = (typeof UPDATE_CHECK_URL === "string" && UPDATE_CHECK_URL) ? UPDATE_CHECK_URL : "";
     if (!checkUrl || !myBuild) return;
-    function runCheck(){
-      if (navigator.onLine === false) return;
+
+    var overlay = document.getElementById("updPromoOverlay");
+    var btn = document.getElementById("updPromoBtn");
+    var navBtn = document.getElementById("navUpdateBtn");
+    var navTitle = document.getElementById("navUpdateTitle");
+    var navSub = document.getElementById("navUpdateSub");
+    var navBadge = document.getElementById("navUpdateBadge");
+    var updateData = null;
+    var handlersBound = false;
+
+    // Sidebar me update wala button dikhao (sirf installed app me)
+    ["navUpdateDivider", "navUpdateSecLabel", "navUpdateBtn"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.classList.remove("hidden");
+    });
+
+    function hide(){ overlay.classList.remove("show"); }
+    function showPopup(data){
+      btn.href = (typeof data.apkUrl === "string" && data.apkUrl) ? data.apkUrl : ((typeof APK_DOWNLOAD_URL === "string" && APK_DOWNLOAD_URL) ? APK_DOWNLOAD_URL : "#");
+      var verEl = document.getElementById("updPromoVer");
+      if (verEl && typeof data.versionName === "string" && data.versionName) verEl.textContent = "Version " + data.versionName;
+      var notesBox = document.getElementById("updPromoWhatsNew");
+      var notesEl = document.getElementById("updPromoNotes");
+      if (notesBox && notesEl && typeof data.notes === "string" && data.notes.trim()) {
+        notesEl.innerHTML = "";
+        data.notes.split("\n").forEach(function(line){
+          line = line.trim();
+          if (!line) return;
+          var d = document.createElement("div");
+          d.textContent = line;
+          notesEl.appendChild(d);
+        });
+        if (notesEl.children.length) notesBox.style.display = "block";
+      }
+      if (!handlersBound) {
+        handlersBound = true;
+        document.getElementById("updPromoClose").addEventListener("click", hide);
+        overlay.addEventListener("click", function(e){ if (e.target === overlay) hide(); });
+        btn.addEventListener("click", function(){ setTimeout(hide, 300); });
+      }
+      overlay.classList.add("show");
+    }
+
+    function markSidebar(data){
+      if (navTitle) navTitle.textContent = "Update Uplabdh Hai";
+      if (navSub) navSub.textContent = (data.versionName ? "Version " + data.versionName + " · " : "") + "अपडेट करें";
+      if (navBadge) navBadge.classList.remove("hidden");
+    }
+
+    function runCheck(manual){
+      if (navigator.onLine === false) {
+        if (manual && typeof toast === "function") toast("Internet band hai — update check nahi ho paya");
+        return;
+      }
+      if (manual && typeof toast === "function") toast("Update check ho raha hai...");
       fetch(checkUrl + "?t=" + Date.now(), { cache: "no-store" })
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(data){
-          if (!data || typeof data.version !== "number") return;
-          if (data.version <= myBuild) return;
-          var overlay = document.getElementById("updPromoOverlay");
-          var btn = document.getElementById("updPromoBtn");
-          btn.href = (typeof data.apkUrl === "string" && data.apkUrl) ? data.apkUrl : ((typeof APK_DOWNLOAD_URL === "string" && APK_DOWNLOAD_URL) ? APK_DOWNLOAD_URL : "#");
-          var verEl = document.getElementById("updPromoVer");
-          if (verEl && typeof data.versionName === "string" && data.versionName) verEl.textContent = "Version " + data.versionName;
-          var notesBox = document.getElementById("updPromoWhatsNew");
-          var notesEl = document.getElementById("updPromoNotes");
-          if (notesBox && notesEl && typeof data.notes === "string" && data.notes.trim()) {
-            notesEl.innerHTML = "";
-            data.notes.split("\n").forEach(function(line){
-              line = line.trim();
-              if (!line) return;
-              var d = document.createElement("div");
-              d.textContent = line;
-              notesEl.appendChild(d);
-            });
-            if (notesEl.children.length) notesBox.style.display = "block";
+          if (!data || typeof data.version !== "number") {
+            if (manual && typeof toast === "function") toast("Update check nahi ho paya — dobara try karo");
+            return;
           }
-          function hide(){ overlay.classList.remove("show"); }
-          document.getElementById("updPromoClose").addEventListener("click", hide);
-          overlay.addEventListener("click", function(e){ if (e.target === overlay) hide(); });
-          btn.addEventListener("click", function(){ setTimeout(hide, 300); });
-          overlay.classList.add("show");
+          if (data.version <= myBuild) {
+            if (manual && typeof toast === "function") toast("App up-to-date hai ✓");
+            return;
+          }
+          updateData = data;
+          markSidebar(data);
+          showPopup(data);
         })
-        .catch(function(){});
+        .catch(function(){
+          if (manual && typeof toast === "function") toast("Update check nahi ho paya — internet dekho");
+        });
     }
-    window.addEventListener("load", function(){ setTimeout(runCheck, 2500); });
+
+    if (navBtn) navBtn.addEventListener("click", function(){
+      if (updateData) showPopup(updateData);
+      else runCheck(true);
+    });
+
+    // App khulne par har baar check — update na kiya ho to pop-up har baar aayega
+    window.addEventListener("load", function(){ setTimeout(function(){ runCheck(false); }, 2500); });
   } catch (e) {}
 })();
 </script>
